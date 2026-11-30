@@ -28,7 +28,7 @@ maintainerが `asset_publication_approved=true` とし、公開後の `productio
 
 ## 4. Actionsで事前検査し、同じ入力で公開する
 
-mainのpublish-distributionを **mode=preflight** で実行し、固定した `tested_run_id` / `source_sha` を渡す。これが既定モード。Release作成/upload/edit、remote push、docs dispatchを行わず、成功時は `publication-preflight` artifactへ証拠を残す。取得・検査用のローカル作業領域は作成する。
+mainのpublish-distributionを **mode=preflight** で実行し、固定した `tested_run_id` / `source_sha` を渡す。これが既定モード。Release作成/upload/edit、remote push、docs dispatchを行わず、成功時は `publication-preflight` artifactへ証拠を残す。取得・検査用のローカル作業領域は作成する。事前検査の待ち行列はrun IDごとに分け、本番公開・配信の待機枠を置き換えない。
 
 事前検査と公開実行は同じ関門を通る。
 

@@ -1,7 +1,7 @@
 schema = 1
 addon_id = "ac9_cloth_sim"
 addon_version = "0.5.0"
-build_id = "bfb432fe8987a5dccb523fdce99a86b7ed05524847e3ee028383a6e436dcab5e"
+build_id = "e78e26b1967124c185966a9ebbafde933a119073a379c737a000a07e1f96695f"
 
 [[documents]]
 id = "guide_blender"
@@ -1909,7 +1909,7 @@ sha256 = "6fb1c019d3eba30f28429ff84bb241670e442c8c9a9dce0a4c2cf384fba56252"
 
 [[sources]]
 path = "tests/test_release_scope.py"
-sha256 = "a2defb02386586d1ca0e1e01cd59c12330156bdbd4bd46c948ca0df85423a4a8"
+sha256 = "ac8830b59b9e26f0f06f533fbd1d1f063d0dd1e381ac3acab362b6667897b838"
 
 [[sources]]
 path = "tests/test_resident_runner.py"
@@ -2169,7 +2169,7 @@ sha256 = "f90e03a88055ab2e99f9a982ad30823ff40d3f8f5c4dc36387a19714bb2b9fdf"
 
 [[sources]]
 path = "tools/check_release_scope.py"
-sha256 = "9cdbe01bd714ec4b5cbbd5874d151b460f8a67e8f20d19e41d27a45f32829bac"
+sha256 = "56efc322505ea5ec91b7468445a50cb62b312e314f7574500d6e672985674d2b"
 
 [[sources]]
 path = "tools/distribution_spec.py"
