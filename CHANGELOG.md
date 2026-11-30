@@ -9,6 +9,8 @@ The version number is the one in `blender_manifest.toml`; each release is tagged
 
 ## [Unreleased]
 
+- Harden the publication workflow: verify reviewer IDs and repository write permissions, provide a read-only preflight, wait for newly created release state with bounded retries, and keep UTF-8 and restart behavior consistent across platforms.
+
 ## [0.5.0] - Unreleased
 
 Alpha release in preparation. Split distribution and the changes below are not published yet.

@@ -12,7 +12,9 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
+import time
 import tomllib
 import urllib.request
 
@@ -54,7 +56,16 @@ def validate_run(run, sha, repo):
         raise ValueError('Expected successful release CI from the same repository and source')
 
 
-def require_merged_approval(pulls, reviews, sha, repo):
+def repository_write_access(user, permission):
+    """Bind repository permission to the immutable review author ID, not association."""
+    identity = permission.get('user') if isinstance(permission, dict) else None
+    if (not isinstance(identity, dict) or type(identity.get('id')) is not int
+            or type(user.get('id')) is not int or identity['id'] != user['id']):
+        raise ValueError('Repository permission identity must match the review author')
+    return permission.get('permission') in {'write', 'admin'}
+
+
+def require_merged_approval(pulls, reviews, sha, repo, permission_lookup=None):
     candidates = [p for p in pulls if p.get('merged_at') and p['head']['sha'] == sha
                   and p['head']['repo']['full_name'] == repo and p['base']['ref'] == 'main']
     latest = {}
@@ -65,12 +76,16 @@ def require_merged_approval(pulls, reviews, sha, repo):
         if type(user.get('id')) is not int:
             raise ValueError('Review author must be identifiable')
         latest[user['id']] = review
-    if (len(candidates) != 1 or any(r['state'] == 'CHANGES_REQUESTED' for r in latest.values())
-            or not any(r['state'] == 'APPROVED' and r.get('commit_id') == sha
-                       and r.get('author_association') in {'OWNER', 'MEMBER', 'COLLABORATOR'}
-                       for r in latest.values())):
+    if len(candidates) != 1 or any(r['state'] == 'CHANGES_REQUESTED' for r in latest.values()):
         raise ValueError('A merged PR and approval of this exact source are required')
-    return candidates[0]
+    if permission_lookup is None:
+        raise ValueError('Repository permission verification is required for publication approval')
+    for review in latest.values():
+        if review['state'] == 'APPROVED' and review.get('commit_id') == sha:
+            user = review['user']
+            if repository_write_access(user, permission_lookup(user)):
+                return candidates[0]
+    raise ValueError('An exact-source approval by a verified repository writer is required')
 
 
 def asset_action(existing, expected):
@@ -129,6 +144,28 @@ def relocate_build(build, directory, version):
     return build
 
 
+def catalog_publication(previous, sha, run_id, head, parent, references):
+    result = {'source_sha': sha, 'run_id': run_id, 'main_head': head,
+              'catalog_parent': parent, 'references': references}
+    if isinstance(previous, dict) and all(previous.get(key) == result[key] for key in (
+            'source_sha', 'run_id', 'main_head')):
+        old_refs = previous.get('references')
+        old_packages = old_refs.get('packages') if isinstance(old_refs, dict) else None
+        packages = references.get('packages')
+        same_assets = (isinstance(old_packages, dict) and isinstance(packages, dict)
+                       and old_refs.get('channel') == references.get('channel')
+                       and set(old_packages) == set(packages)
+                       and all(isinstance(old_packages[role], dict)
+                               and all(old_packages[role].get(key) == entry.get(key)
+                                       for key in ('url', 'sha256', 'bytes'))
+                               for role, entry in packages.items()))
+        if same_assets:
+            # reuse_existing describes this attempt, not different publication bytes.
+            result['catalog_parent'] = previous.get('catalog_parent')
+            result['references'] = old_refs
+    return result
+
+
 class Publisher:
     def __init__(self, root, repo):
         self.root, self.repo = Path(root).resolve(), repo
@@ -142,6 +179,13 @@ class Publisher:
         pages = json.loads(command('gh', 'api', '--paginate', '--slurp', f'repos/{self.repo}/{endpoint}'))
         return [item for page in pages for item in page]
 
+    def reviewer_permission(self, user):
+        login = user.get('login')
+        if (type(user.get('id')) is not int or not isinstance(login, str)
+                or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9-]{0,38}(?:\[bot\])?', login)):
+            raise ValueError('Review author must have an identifiable GitHub login and ID')
+        return self.api('collaborators/' + login + '/permission')
+
     def current_head(self):
         return command('git', 'ls-remote', 'origin', 'refs/heads/main', cwd=self.root).split()[0]
 
@@ -152,6 +196,46 @@ class Publisher:
         if len(matches) > 1:
             raise ValueError('Duplicate release tag')
         return matches[0] if matches else None
+
+    def wait_release(self, tag, *, published=False):
+        # Only retry successful reads whose new object/state is not visible yet.
+        # API errors, malformed responses and duplicates propagate immediately.
+        for delay in (0, 1, 2, 4, 8, 16, 30):
+            if delay:
+                time.sleep(delay)
+            release = self.release(tag)
+            if release is not None and (not published or (
+                    release.get('draft') is False and release.get('published_at'))):
+                return release
+        raise ValueError('Release state is not visible yet: ' + tag
+                         + '; retry preflight and the same inputs in a fresh work directory')
+
+    def inspect_assets(self, build, version):
+        """Read-only inspection; absence is not a guarantee that no private draft exists."""
+        notes = self.root / '.github/runtime_release_notes.md'
+        if not notes.is_file() or not notes.read_text(encoding='utf-8').strip():
+            raise ValueError('Runtime release notes must be prepared before publication')
+        releases, planned = {}, {}
+        for role, entry in build['packages'].items():
+            tag = 'runtime-' + build['runtime_version'] if role == 'runtime' else 'v' + version
+            if tag not in releases:
+                releases[tag] = self.release(tag)
+            release = releases[tag]
+            name = Path(entry['path']).name
+            matches = [a for a in release['assets'] if a['name'] == name] if release is not None else []
+            if len(matches) > 1:
+                raise ValueError('Duplicate asset name')
+            action = asset_action(matches[0] if matches else None, entry)
+            if action == 'verify-and-reuse':
+                with tempfile.TemporaryDirectory() as temporary:
+                    command('gh', 'release', 'download', tag, '--repo', self.repo,
+                            '--pattern', name, '--dir', temporary)
+                    downloaded = Path(temporary) / name
+                    if downloaded.stat().st_size != entry['bytes'] or digest(downloaded) != entry['sha256']:
+                        raise ValueError('Existing asset bytes differ; never overwrite')
+            planned[role] = {'tag': tag, 'name': name, 'action': action,
+                             'release_visible': release is not None}
+        return planned
 
     def ensure_asset(self, tag, entry, source_sha):
         if tag.startswith('runtime-'):
@@ -165,7 +249,7 @@ class Publisher:
         if release is None:
             command('gh', 'release', 'create', tag, '--repo', self.repo, '--target', source_sha,
                     '--verify-tag', '--draft', '--prerelease', '--title', tag, *note_arguments)
-            release = self.release(tag)
+            release = self.wait_release(tag)
         name = Path(entry['path']).name
         matches = [a for a in release['assets'] if a['name'] == name]
         if len(matches) > 1:
@@ -186,12 +270,12 @@ class Publisher:
             tag = 'runtime-' + build['runtime_version'] if role == 'runtime' else 'v' + version
             roles[role] = self.ensure_asset(tag, entry, head)
         for tag in sorted({r['tag'] for r in roles.values()}):
-            release = self.release(tag)
+            release = self.wait_release(tag)
             if release['draft']:
                 command('gh', 'release', 'edit', tag, '--repo', self.repo, '--draft=false', '--prerelease')
         public_assets = []
         for role, record in roles.items():
-            release = self.release(record['tag'])
+            release = self.wait_release(record['tag'], published=True)
             downloaded = work / ('public-' + record['name'])
             with urllib.request.urlopen(record['url'], timeout=60) as response, downloaded.open('wb') as stream:
                 shutil.copyfileobj(response, stream)
@@ -199,7 +283,7 @@ class Publisher:
                                   'release_published': bool(release.get('published_at')), 'release_draft': release['draft']})
         return verify_release_assets(build, public_assets, ledger)
 
-    def execute(self, run_id, sha, work):
+    def execute(self, run_id, sha, work, *, preflight=False):
         if not re.fullmatch(r'[1-9][0-9]*', run_id):
             raise ValueError('Expected a numeric run ID')
         scope = validate_plan(self.root)
@@ -215,11 +299,11 @@ class Publisher:
         if len(matching) != 1:
             raise ValueError('Expected one merged PR for the tested head')
         reviews = self.api_list(f'pulls/{matching[0]["number"]}/reviews?per_page=100')
-        require_merged_approval(pulls, reviews, sha, self.repo)
+        require_merged_approval(pulls, reviews, sha, self.repo, self.reviewer_permission)
         artifact = work / 'tested'
         command('gh', 'run', 'download', run_id, '--repo', self.repo, '--name', 'split-distribution-preview', '--dir', str(artifact))
-        version = tomllib.loads((self.root / 'blender_manifest.toml').read_text())['version']
-        build = relocate_build(json.loads((artifact / 'build.json').read_text()), artifact, version)
+        version = tomllib.loads((self.root / 'blender_manifest.toml').read_text(encoding='utf-8'))['version']
+        build = relocate_build(json.loads((artifact / 'build.json').read_text(encoding='utf-8')), artifact, version)
         if version != scope['version']:
             raise ValueError('Scope and artifact versions differ')
         for tag in ('v' + version, 'runtime-' + build['runtime_version']):
@@ -237,26 +321,39 @@ class Publisher:
             command('git', 'fetch', 'origin', parent, cwd=self.root)
         command('git', 'worktree', 'add', '--detach', str(catalog), parent or head, cwd=self.root)
         destination = catalog / PREFIX
-        ledger = json.loads((destination / 'publication-ledger.json').read_text()) if parent else []
+        ledger = json.loads((destination / 'publication-ledger.json').read_text(encoding='utf-8')) if parent else []
         # No mutation has occurred before every source/authorization/package/retained-ledger check.
         planned_asset_urls(build, version, self.repo, ledger)
         if parent:
-            reject_downgrade(json.loads((destination / 'index.json').read_text()),
-                             json.loads((artifact / 'repository/index.json').read_text()))
+            reject_downgrade(json.loads((destination / 'index.json').read_text(encoding='utf-8')),
+                             json.loads((artifact / 'repository/index.json').read_text(encoding='utf-8')))
+        assets = self.inspect_assets(build, version)
         if self.current_head() != head:
             raise ValueError('main advanced before publication')
+        if preflight:
+            report = {'passed': True, 'source_sha': sha, 'main_head': head, 'run_id': run_id,
+                      'catalog_parent': parent, 'remote_mutations': 0,
+                      'assets': assets,
+                      'packages': {role: {'sha256': entry['sha256'], 'bytes': entry['bytes']}
+                                   for role, entry in build['packages'].items()}}
+            (work / 'preflight.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+            print(json.dumps(report))
+            return report
         references = self.publish_assets(build, version, head, work, ledger)
         refs_path, old_path = work / 'references.json', work / 'retained.json'
-        refs_path.write_text(json.dumps(references)); old_path.write_text(json.dumps(ledger))
+        refs_path.write_text(json.dumps(references), encoding='utf-8')
+        old_path.write_text(json.dumps(ledger), encoding='utf-8')
         generated = work / 'generated'
-        command('python3', str(self.root / 'tools/build_public_repository.py'), '--source-repo', str(artifact / 'repository'),
+        command(sys.executable, str(self.root / 'tools/build_public_repository.py'), '--source-repo', str(artifact / 'repository'),
                 '--references', str(refs_path), '--existing', str(old_path), '--out', str(generated),
                 '--base-url', BASE_URL, '--main-version', version)
         destination.mkdir(parents=True, exist_ok=True)
         for filename in ('index.json', 'index.html', 'publication-ledger.json'):
             shutil.copyfile(generated / filename, destination / filename)
-        (destination / 'publication.json').write_text(json.dumps({'source_sha': sha, 'run_id': run_id, 'main_head': head,
-                                                                 'catalog_parent': parent, 'references': references}, indent=2) + '\n')
+        publication_path = destination / 'publication.json'
+        previous = json.loads(publication_path.read_text(encoding='utf-8')) if publication_path.exists() else None
+        publication = catalog_publication(previous, sha, run_id, head, parent, references)
+        publication_path.write_text(json.dumps(publication, indent=2) + '\n', encoding='utf-8')
         command('git', 'add', PREFIX, cwd=catalog)
         changed = command('git', 'status', '--porcelain', cwd=catalog)
         if changed:
@@ -269,14 +366,28 @@ class Publisher:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--run-id', required=True); parser.add_argument('--source-sha', required=True)
-    parser.add_argument('--execute', action='store_true'); parser.add_argument('--work', type=Path, required=True)
+    parser.add_argument('--run-id'); parser.add_argument('--source-sha')
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument('--execute', action='store_true')
+    modes.add_argument('--preflight', action='store_true')
+    modes.add_argument('--check-access', action='store_true')
+    parser.add_argument('--reviewer-login'); parser.add_argument('--reviewer-id', type=int)
+    parser.add_argument('--work', type=Path)
     args = parser.parse_args()
-    if not args.execute:
-        parser.error('External publication requires explicit --execute')
     root = Path(__file__).resolve().parents[1]
+    publisher = Publisher(root, os.environ.get('GITHUB_REPOSITORY', ''))
+    if args.check_access:
+        if not args.reviewer_login or args.reviewer_id is None:
+            parser.error('Access checks require reviewer login and immutable ID')
+        user = {'login': args.reviewer_login, 'id': args.reviewer_id}
+        permission = publisher.reviewer_permission(user)
+        print(json.dumps({'user_id': user['id'], 'permission': permission.get('permission'),
+                          'writer': repository_write_access(user, permission)}))
+        return
+    if not args.run_id or not args.source_sha or args.work is None:
+        parser.error('Preflight/publication require run ID, source SHA and a fresh work directory')
     args.work.mkdir(parents=True, exist_ok=False)
-    Publisher(root, os.environ.get('GITHUB_REPOSITORY', '')).execute(args.run_id, args.source_sha, args.work)
+    publisher.execute(args.run_id, args.source_sha, args.work, preflight=args.preflight)
 
 
 if __name__ == '__main__':

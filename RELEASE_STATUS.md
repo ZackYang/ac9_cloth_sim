@@ -1,5 +1,32 @@
 # 0.5.0 release preparation
 
+## Published state and subsequent maintenance
+
+Version [0.5.0](https://github.com/openfashion-labs/ac9_cloth_sim/releases/tag/v0.5.0)
+and [Runtime 1.0.0](https://github.com/openfashion-labs/ac9_cloth_sim/releases/tag/runtime-1.0.0)
+were published as previews on 2026-11-30. The tested source was `5b49ac7`, CI run
+`46375166950`; the published tags point to `6968afb`, whose file tree matches that source.
+The persistent catalog and [site deployment](https://github.com/openfashion-labs/ac9_cloth_sim/actions/runs/46384508869)
+completed. All three public ZIPs were retrieved anonymously and matched the tested sizes and SHA256 values.
+
+The maintainer recorded isolated Blender 5.2.1 checks with those public downloads:
+split installation enabled both components; main reinstallation retained the runtime files;
+the published all-in-one 0.4.0 ZIP updated to 0.5.0. Each installed main's 508 Python files
+matched its public ZIP. An excessively long profile failed while installing 0.4.0 and was
+preserved as failed; the update passed in a fresh short profile. These are installation checks,
+not additional cloth-quality or GPU simulation certification.
+
+Completion metadata now records `ready=true`, with no remaining publication checks for the
+already published 0.5.0. Asset authorization is unchanged. This maintenance branch repairs
+tooling and procedures; it does not replace immutable 0.5.0 assets. Exact-source approval,
+current-main tree and existing-tag guards still apply.
+
+The Actions approval lookup failure, bounded waiting for new Release state, preflight, UTF-8
+and restart handling are addressed by this change. The separate NVIDIA/GPL assessment-table
+follow-up remains outstanding; no new license permission is claimed.
+
+## Historical preparation record (superseded by the published state above)
+
 This candidate repairs the split-distribution work omitted from 0.4.0.
 It also includes the completed feature fixes and UI/UX updates for 0.5.0.
 The distribution changes are reviewed in PR #13; this dependent feature PR is reviewed separately.

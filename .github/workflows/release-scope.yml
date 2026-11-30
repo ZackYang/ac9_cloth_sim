@@ -11,4 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: python3 -m unittest discover -s tests -p test_release_scope.py
+      - run: python3 -m unittest discover -s tests -p test_distribution_publication.py
       - run: python3 tools/check_release_scope.py --root . --phase plan
+      - name: Check repository permission visibility with the Actions token
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          REVIEWER_LOGIN: ${{ github.actor }}
+          REVIEWER_ID: ${{ github.actor_id }}
+        run: |
+          python3 tools/publish_distribution.py --check-access \
+            --reviewer-login "$REVIEWER_LOGIN" --reviewer-id "$REVIEWER_ID"
