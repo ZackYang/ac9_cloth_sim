@@ -106,22 +106,22 @@ class RunNames(unittest.TestCase):
 
     def test_old_name_is_gone(self):
         hits = []
-        for p in ROOT.rglob('*'):
+        for p in [*ROOT.rglob('*'), *(ROOT.parent / 'docs').rglob('*'), *ROOT.parent.glob('README*.md')]:
             if (p.suffix not in ('.py', '.md', '.toml', '.json', '.svg') or p.name == 'CHANGELOG.md'
                     or '__pycache__' in p.parts or '.git' in p.parts or p.name == Path(__file__).name):
                 continue
             for i, ln in enumerate(p.read_text('utf-8', errors='replace').splitlines(), 1):
                 if OLD.search(ln):
-                    hits.append(f"{p.relative_to(ROOT)}:{i}")
+                    hits.append(f"{p.relative_to(ROOT.parent)}:{i}")
         self.assertEqual(hits, [])
 
     def test_manuals_pair_the_names(self):
         # every 「日本語」（English） pair in docs/ja and LLM/ that names the run has the table's two names
         bad = []
-        for p in list((ROOT / 'docs' / 'ja').rglob('*.md')) + list((ROOT / 'LLM').rglob('*.md')) + [ROOT / 'README.md']:
+        for p in list((ROOT.parent / 'docs' / 'ja').rglob('*.md')) + list((ROOT / 'LLM').rglob('*.md')) + [ROOT.parent / 'README.md']:
             for ja, en in re.findall(r"「\*{0,2}([^」*]+)\*{0,2}」（([^）]+)）", p.read_text('utf-8')):
                 if (ja == NAME_JA) != (en == NAME):
-                    bad.append(f"{p.relative_to(ROOT)}: 「{ja}」（{en}）")
+                    bad.append(f"{p.relative_to(ROOT.parent)}: 「{ja}」（{en}）")
         self.assertEqual(bad, [])
 
 

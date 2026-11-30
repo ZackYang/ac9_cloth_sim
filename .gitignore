@@ -44,4 +44,4 @@ venv/
 node_modules/
 
 # Wheels are downloaded by release.yml, never committed (warp-lang is about 150 MB)
-/wheels/
+/ac9_cloth_sim/wheels/

@@ -18,9 +18,14 @@ def validate_docs_concurrency(text):
     if 'group: '+DOCS_GROUP not in lines or 'cancel-in-progress: false' not in lines:
         raise ValueError('PR docs must use a separate queue while main retains the pages group')
 
+def addon_dir(root):
+    """The add-on's folder in a repository top: ac9_cloth_sim/ (the top itself for a commit from before it was moved)."""
+    nested=Path(root)/'ac9_cloth_sim'
+    return nested if (nested/'blender_manifest.toml').is_file() else Path(root)
+
 def validate_plan(root):
     scope=json.loads((root/'.github/release_scope.json').read_text(encoding='utf-8'))
-    manifest=tomllib.loads((root/'blender_manifest.toml').read_text(encoding='utf-8'))
+    manifest=tomllib.loads((addon_dir(root)/'blender_manifest.toml').read_text(encoding='utf-8'))
     if scope.get('schema')!=1 or scope.get('version')!=manifest['version']:raise ValueError('Release scope version differs from package')
     if scope.get('distribution')!='split' or scope.get('channel')!='preview':raise ValueError('Expected an explicit split preview scope')
     if scope.get('required_packages')!=['full','main','runtime']:raise ValueError('Expected all three distribution roles')
@@ -66,7 +71,7 @@ def require_publish_ready(scope):
         raise ValueError('Publication incomplete: '+', '.join(scope['publication']['remaining']))
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1]);p.add_argument('--phase',choices=('plan','packages','publish'),required=True);p.add_argument('--build',type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[2]);p.add_argument('--phase',choices=('plan','packages','publish'),required=True);p.add_argument('--build',type=Path);a=p.parse_args()
     scope=validate_plan(a.root);result={'phase':a.phase,'version':scope['version'],'publication_ready':scope['publication']['ready'],'remaining':scope['publication']['remaining']}
     if a.phase=='packages':
         if a.build is None:p.error('--build is required for package verification')

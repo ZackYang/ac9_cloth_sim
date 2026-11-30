@@ -27,7 +27,7 @@ def main():
     p.add_argument('--check', action='store_true')
     p.add_argument('--parent', type=Path, help='Optional parent management document; never required by the add-on')
     args = p.parse_args()
-    target = args.parent or ROOT/'docs/overlay_display.md'
+    target = args.parent or ROOT.parent/'docs/overlay_display.md'
     expected = reference()
     if args.parent:
         start, end = '<!-- GENERATED_OVERLAY_POLICY -->', '<!-- END_GENERATED_OVERLAY_POLICY -->'

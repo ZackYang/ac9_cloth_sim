@@ -26,8 +26,8 @@ class ShapeTerms(unittest.TestCase):
 
     def test_old_terms_not_used_in_current_ui_or_manuals(self):
         bad=[]
-        paths=[*ROOT.glob('*.py'),*ROOT.glob('README*.md'),*(ROOT/'docs/ja').rglob('*.md'),
-               *(ROOT/'docs/en').rglob('*.md'),*(ROOT/'LLM').glob('*')]
+        paths=[*ROOT.glob('*.py'),*ROOT.parent.glob('README*.md'),*(ROOT.parent/'docs/ja').rglob('*.md'),
+               *(ROOT.parent/'docs/en').rglob('*.md'),*(ROOT/'LLM').glob('*')]
         old=re.compile(r'置いた形|ガイドに戻(?:す|します)|Back to Guide\b|Back to Placed\b(?! Shape)')
         for p in paths:
             if p.suffix not in ('.py','.md','.toml'):continue
@@ -42,7 +42,7 @@ class ShapeTerms(unittest.TestCase):
     def test_both_concepts_defined_in_both_languages(self):
         for lang,names in [('ja',('配置した形','調整した形')),('en',('Placed Shape','Adjusted Shape'))]:
             for f in ('concepts.md','glossary.md'):
-                text=(ROOT/f'docs/{lang}/{f}').read_text('utf-8')
+                text=(ROOT.parent/f'docs/{lang}/{f}').read_text('utf-8')
                 for name in names:self.assertIn(name,text)
 
 if __name__=='__main__':unittest.main()

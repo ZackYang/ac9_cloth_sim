@@ -94,17 +94,17 @@ class StateNames(unittest.TestCase):
 
     def test_old_names_are_gone(self):
         hits = []
-        files = [p for p in ROOT.rglob('*') if p.suffix in ('.py', '.md') and p.name != 'CHANGELOG.md'
+        files = [p for p in [*ROOT.rglob('*'), *(ROOT.parent / 'docs').rglob('*'), *ROOT.parent.glob('README*.md')] if p.suffix in ('.py', '.md') and p.name != 'CHANGELOG.md'
                  and '__pycache__' not in p.parts and p.name != Path(__file__).name]
         for p in files:
             s = p.read_text('utf-8', errors='replace')
-            hits += [f"{p.relative_to(ROOT)}: {o}" for o in OLD if o in s]
+            hits += [f"{p.relative_to(ROOT.parent)}: {o}" for o in OLD if o in s]
         self.assertEqual(hits, [])
 
     def test_manuals_name_each_state_as_the_table(self):
         # every 「日本語」（English） pair in docs/ja that names a state has the table's English and its translation
         bad = []
-        for p in (ROOT / 'docs' / 'ja').rglob('*.md'):
+        for p in (ROOT.parent / 'docs' / 'ja').rglob('*.md'):
             for ja, en in re.findall(r"「\*{0,2}([^」*]+)\*{0,2}」（([^）]+)）", p.read_text('utf-8')):
                 for k, ja_name in JA_NAMES.items():
                     if ja == ja_name and en != S.state_name(k):

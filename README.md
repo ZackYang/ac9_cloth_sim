@@ -23,7 +23,7 @@ Windows 64ビット / Blender 5.2 / NVIDIA GeForce RTX 20・30・40・50シリ�
 シミュレーションに必要なNewtonは、アドオン設定から追加します。
 対応するNewtonが変わらない本体更新では、大きな部品を再ダウンロードせずに使えます。
 
-候補の確認方法は[Extensions候補ページの検査案内](tools/CANDIDATE_REPOSITORY.md)、残る作業は[0.5.0の準備状況](RELEASE_STATUS.md)をご覧ください。
+候補の確認方法は[Extensions候補ページの検査案内](ac9_cloth_sim/tools/CANDIDATE_REPOSITORY.md)、残る作業は[0.5.0の準備状況](RELEASE_STATUS.md)をご覧ください。
 
 <details>
 <summary>現在の公開版・ZIPから手動でインストールする場合</summary>
@@ -41,6 +41,6 @@ Windows 64ビット / Blender 5.2 / NVIDIA GeForce RTX 20・30・40・50シリ�
 ## ライセンス
 
 アドオン本体は無料で、商用にも使えます。[GPL-3.0-or-later](LICENSE)。Copyright (C) 2026 OpenFashion。
-Newtonの改変部分は[Apache-2.0](solver/newton_patch/LICENSE)（[NOTICE](solver/newton_patch/NOTICE)）。
-第三者部品はそれぞれの条件に従います。[THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)をご覧ください。
-付属アバターは[CC0 1.0](avatar_LICENSE.txt)です。
+Newtonの改変部分は[Apache-2.0](ac9_cloth_sim/solver/newton_patch/LICENSE)（[NOTICE](ac9_cloth_sim/solver/newton_patch/NOTICE)）。
+第三者部品はそれぞれの条件に従います。[THIRD_PARTY_NOTICES.txt](ac9_cloth_sim/THIRD_PARTY_NOTICES.txt)をご覧ください。
+付属アバターは[CC0 1.0](ac9_cloth_sim/avatar_LICENSE.txt)です。

@@ -109,7 +109,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('phase', choices=('overlay', 'guard'))
     parser.add_argument('--source-head'); parser.add_argument('--catalog-sha', default='')
-    args = parser.parse_args(); root = Path(__file__).resolve().parents[1]
+    args = parser.parse_args(); root = Path(__file__).resolve().parents[2]  # the repository top (website/, .github/)
     if args.phase == 'overlay':
         result = overlay(root)
         if os.environ.get('GITHUB_OUTPUT'):

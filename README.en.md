@@ -23,7 +23,7 @@ After publication, this section will link to that page. Drag its installation bu
 Add Newton, needed for simulation, from the add-on preferences.
 When the compatible Newton version stays the same, add-on updates reuse it without downloading the large components again.
 
-For candidate inspection, see the [candidate repository guide](tools/CANDIDATE_REPOSITORY.md). See [0.5.0 preparation status](RELEASE_STATUS.md) for remaining work.
+For candidate inspection, see the [candidate repository guide](ac9_cloth_sim/tools/CANDIDATE_REPOSITORY.md). See [0.5.0 preparation status](RELEASE_STATUS.md) for remaining work.
 
 <details>
 <summary>Current public version / manual ZIP installation</summary>
@@ -41,6 +41,6 @@ See the user guide for usage and troubleshooting. Report bugs through [Issues](h
 ## License
 
 The add-on itself is free, including commercial use, under [GPL-3.0-or-later](LICENSE). Copyright (C) 2026 OpenFashion.
-Modified Newton components use [Apache-2.0](solver/newton_patch/LICENSE) ([NOTICE](solver/newton_patch/NOTICE)).
-Third-party components retain their respective terms; see [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
-The bundled avatar is [CC0 1.0](avatar_LICENSE.txt).
+Modified Newton components use [Apache-2.0](ac9_cloth_sim/solver/newton_patch/LICENSE) ([NOTICE](ac9_cloth_sim/solver/newton_patch/NOTICE)).
+Third-party components retain their respective terms; see [THIRD_PARTY_NOTICES.txt](ac9_cloth_sim/THIRD_PARTY_NOTICES.txt).
+The bundled avatar is [CC0 1.0](ac9_cloth_sim/avatar_LICENSE.txt).

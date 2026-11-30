@@ -16,7 +16,7 @@ import tempfile
 import tomllib
 import urllib.request
 
-from check_release_scope import validate_packages, validate_plan
+from check_release_scope import addon_dir, validate_packages, validate_plan
 from verify_release_assets import verify_release_assets, valid_asset_url, valid_sha256
 
 CATALOG = 'distribution-catalog'
@@ -218,7 +218,7 @@ class Publisher:
         require_merged_approval(pulls, reviews, sha, self.repo)
         artifact = work / 'tested'
         command('gh', 'run', 'download', run_id, '--repo', self.repo, '--name', 'split-distribution-preview', '--dir', str(artifact))
-        version = tomllib.loads((self.root / 'blender_manifest.toml').read_text())['version']
+        version = tomllib.loads((addon_dir(self.root) / 'blender_manifest.toml').read_text())['version']
         build = relocate_build(json.loads((artifact / 'build.json').read_text()), artifact, version)
         if version != scope['version']:
             raise ValueError('Scope and artifact versions differ')
@@ -249,7 +249,7 @@ class Publisher:
         refs_path, old_path = work / 'references.json', work / 'retained.json'
         refs_path.write_text(json.dumps(references)); old_path.write_text(json.dumps(ledger))
         generated = work / 'generated'
-        command('python3', str(self.root / 'tools/build_public_repository.py'), '--source-repo', str(artifact / 'repository'),
+        command('python3', str(addon_dir(self.root) / 'tools/build_public_repository.py'), '--source-repo', str(artifact / 'repository'),
                 '--references', str(refs_path), '--existing', str(old_path), '--out', str(generated),
                 '--base-url', BASE_URL, '--main-version', version)
         destination.mkdir(parents=True, exist_ok=True)
@@ -274,7 +274,7 @@ def main():
     args = parser.parse_args()
     if not args.execute:
         parser.error('External publication requires explicit --execute')
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[2]  # the repository top (website/, .github/)
     args.work.mkdir(parents=True, exist_ok=False)
     Publisher(root, os.environ.get('GITHUB_REPOSITORY', '')).execute(args.run_id, args.source_sha, args.work)
 

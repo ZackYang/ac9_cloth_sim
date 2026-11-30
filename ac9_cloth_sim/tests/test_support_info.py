@@ -56,7 +56,7 @@ class TestSupportInfo(unittest.TestCase):
         ja = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
                   and any(isinstance(t, ast.Name) and t.id == 'JA' for t in n.targets))
         for language in ('ja', 'en'):
-            text = (root / 'docs' / language / 'troubleshooting.md').read_text(encoding='utf-8')
+            text = (root.parent / 'docs' / language / 'troubleshooting.md').read_text(encoding='utf-8')
             self.assertIn(S.LABEL, text)
             self.assertIn('F3', text)
             if language == 'ja':

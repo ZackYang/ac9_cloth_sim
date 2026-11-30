@@ -75,7 +75,8 @@ def info(root=None):
     version, commit = _build_info(root)
     source = 'release' if commit else None
     if commit is None:
-        commit = _git_head(root)
+        # the add-on folder sits one level below the repository root
+        commit = _git_head(root) or _git_head(os.path.dirname(root))
         source = 'checkout' if commit else 'unknown'
     out = {'version': version or _manifest_version(root), 'commit': commit, 'source': source}
     _CACHE[root] = out

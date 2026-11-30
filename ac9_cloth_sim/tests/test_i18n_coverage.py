@@ -552,7 +552,7 @@ class Drawn(unittest.TestCase):
 
 
 # ---- 4. the translation ledger: what is still English, for the one translation pass before a release
-LEDGER = ROOT / 'docs' / 'translation_ledger.md'
+LEDGER = ROOT.parent / 'docs' / 'translation_ledger.md'
 LEDGER_HEAD = """# 翻訳の台帳（自動で作る）
 
 `tests/test_i18n_coverage.py` を回すたびに作り直す表。日本語の訳がまだ無い英語の一覧で、公開の準備のときに

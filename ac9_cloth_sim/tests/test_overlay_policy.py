@@ -33,7 +33,7 @@ class DisplayPolicy(unittest.TestCase):
         self.assertEqual(names['Tool'],'ツール')
         bad=[k for k,v in names.items() if '道具' in v]
         self.assertEqual(bad,[])
-        for file in (ROOT/'docs/ja').rglob('*.md'):
+        for file in (ROOT.parent/'docs/ja').rglob('*.md'):
             self.assertNotIn('道具',file.read_text(encoding='utf-8'),str(file))
     def test_every_stored_control_and_action_is_classified_once(self):
         self.assertEqual(len(P.ENTRIES), len(P.BY_KEY))
@@ -63,7 +63,7 @@ class DisplayPolicy(unittest.TestCase):
         for key,paths in P.DOC_NAMES.items():
             name=P.TITLE if key=='title' else P.label(key)
             for path in paths:
-                text=(ROOT/path).read_text(encoding='utf-8')
+                text=(ROOT.parent/path).read_text(encoding='utf-8')
                 expected=ja.JA_CTX.get(name,ja.JA.get(name,name)) if '/ja/' in path else name
                 self.assertIn(expected,text,path)
                 if key=='title':
@@ -91,7 +91,7 @@ class DisplayPolicy(unittest.TestCase):
         self.assertEqual(P.BY_KEY['show_thickness']['group'], 'garment')
 
     def test_generated_reference_and_translations_match(self):
-        self.assertEqual((ROOT/'docs/overlay_display.md').read_text(encoding='utf-8'), G.reference())
+        self.assertEqual((ROOT.parent/'docs/overlay_display.md').read_text(encoding='utf-8'), G.reference())
         ja = G.load(ROOT/'i18n_ja.py', 'overlay_ja_test')
         for e in P.ENTRIES:
             for text in (e['label'], e['note']):

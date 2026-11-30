@@ -33,16 +33,22 @@ def main():
     a = ap.parse_args()
     if not re.fullmatch(r'\d+\.\d+\.\d+', a.version):
         ap.error('version must have three integer components')
-    root = Path(__file__).resolve().parents[1]
+    # the repository top: a pathspec given to git archive is read from the working directory
+    root = Path(git(Path(__file__).resolve().parent, 'rev-parse', '--show-toplevel').decode().strip())
     commit = git(root, 'rev-parse', a.ref).decode().strip()
     source = {}
-    with tarfile.open(fileobj=io.BytesIO(git(root, 'archive', commit))) as archive:
+    # the add-on is the ac9_cloth_sim/ folder of the commit (the whole tree for a commit from before it was moved)
+    nested = subprocess.run(['git', '-C', str(root), 'cat-file', '-e', f'{commit}:ac9_cloth_sim/__init__.py'],
+                            capture_output=True).returncode == 0
+    # by pathspec from the whole commit, so the top .gitattributes (eol=lf) applies to the add-on folder too
+    with tarfile.open(fileobj=io.BytesIO(git(root, 'archive', commit, *(['ac9_cloth_sim'] if nested else [])))) as archive:
         for member in archive:
-            if not member.isfile() or member.name.split('/')[0] in {'tests', 'docs', 'tools', '.github'}:
+            name = member.name.removeprefix('ac9_cloth_sim/') if nested else member.name
+            if not member.isfile() or name.split('/')[0] in {'tests', 'docs', 'tools', '.github'}:
                 continue
-            if any(part.startswith('.') for part in Path(member.name).parts):
+            if any(part.startswith('.') for part in Path(name).parts):
                 continue
-            source[member.name] = archive.extractfile(member).read()
+            source[name] = archive.extractfile(member).read()
     if not source.get('LICENSE', b'').strip():
         raise ValueError('The source commit lacks its main LICENSE')
     source['BUILD_INFO.txt'] = f'AC9 Cloth Sim {a.version}\ncommit {commit}\nPrivate distribution prototype; not for publication.\n'.encode()

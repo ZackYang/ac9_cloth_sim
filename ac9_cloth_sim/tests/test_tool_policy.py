@@ -45,7 +45,7 @@ class ToolPolicy(unittest.TestCase):
         self.assertTrue(TP.pattern_seams('ADD_SEAM_MN'))
 
     def test_generated_reference_is_current(self):
-        self.assertEqual((ROOT/'docs/tool_behavior.md').read_text(encoding='utf-8'), TP.reference())
+        self.assertEqual((ROOT.parent/'docs/tool_behavior.md').read_text(encoding='utf-8'), TP.reference())
 
     def test_tool_labels_match_the_actual_ui(self):
         from ac9_cloth_sim.i18n_ja import JA

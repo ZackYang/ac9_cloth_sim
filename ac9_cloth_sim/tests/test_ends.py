@@ -163,14 +163,14 @@ class Ends(unittest.TestCase):
         for label in ('"Ends"', '"Overlap"', '"Stretch (x)"'):
             self.assertIn(label, tab)
         old = ("Ring Size", "Front Over", "輪の大きさ", "上前")
-        files = [p for p in ROOT.rglob('*') if p.suffix in ('.py', '.md') and 'tests' not in p.parts and p.name != 'CHANGELOG.md']
+        files = [p for p in [*ROOT.rglob('*'), *(ROOT.parent / 'docs').rglob('*'), *ROOT.parent.glob('README*.md')] if p.suffix in ('.py', '.md') and 'tests' not in p.parts and p.name != 'CHANGELOG.md']
         for p in files:
             text = p.read_text(encoding='utf-8', errors='replace')
             for o in old:
                 # code comments about a file before Ends may still name them; the screen, the translation and the
                 # manuals may not
                 if p.suffix == '.md' or p.name == 'i18n_ja.py':
-                    self.assertNotIn(o, text, f"{p.relative_to(ROOT)}: {o}")
+                    self.assertNotIn(o, text, f"{p.relative_to(ROOT.parent)}: {o}")
         for name in ('ac9_seam_over',):
             self.assertFalse(hasattr(bpy.types.Scene, name))
         self.assertNotIn('closure_over', type(bpy.context.scene.ac9_cloth_sim).bl_rna.properties.keys())

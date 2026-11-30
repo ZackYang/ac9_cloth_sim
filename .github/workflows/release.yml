@@ -23,32 +23,32 @@ on:
   pull_request:
     paths:
       - .github/workflows/release.yml
-      - blender_manifest.toml
-      - THIRD_PARTY_NOTICES.txt
-      - licenses/**
-      - dress.py
-      - solver/**
-      - tests/test_solver_math.py
-      - tools/**
-      - _addon.py
-      - core/live_session.py
-      - core/prepared_candidate.py
-      - place_lay.py
-      - i18n_ja.py
-      - distribution.py
-      - runtime_repair.py
-      - runtime_repair_worker.py
-      - tests/test_runtime_repair.py
-      - tests/test_distribution_repository_index.py
-      - tests/test_runtime_release_inputs.py
-      - tests/test_release_assets.py
+      - ac9_cloth_sim/blender_manifest.toml
+      - ac9_cloth_sim/THIRD_PARTY_NOTICES.txt
+      - ac9_cloth_sim/licenses/**
+      - ac9_cloth_sim/dress.py
+      - ac9_cloth_sim/solver/**
+      - ac9_cloth_sim/tests/test_solver_math.py
+      - ac9_cloth_sim/tools/**
+      - ac9_cloth_sim/_addon.py
+      - ac9_cloth_sim/core/live_session.py
+      - ac9_cloth_sim/core/prepared_candidate.py
+      - ac9_cloth_sim/place_lay.py
+      - ac9_cloth_sim/i18n_ja.py
+      - ac9_cloth_sim/distribution.py
+      - ac9_cloth_sim/runtime_repair.py
+      - ac9_cloth_sim/runtime_repair_worker.py
+      - ac9_cloth_sim/tests/test_runtime_repair.py
+      - ac9_cloth_sim/tests/test_distribution_repository_index.py
+      - ac9_cloth_sim/tests/test_runtime_release_inputs.py
+      - ac9_cloth_sim/tests/test_release_assets.py
       - .github/release_scope.json
-      - draft_tool.py
-      - dart_ui.py
-      - spread_ui.py
-      - place_targets.py
-      - core/**
-      - tests/**
+      - ac9_cloth_sim/draft_tool.py
+      - ac9_cloth_sim/dart_ui.py
+      - ac9_cloth_sim/spread_ui.py
+      - ac9_cloth_sim/place_targets.py
+      - ac9_cloth_sim/core/**
+      - ac9_cloth_sim/tests/**
 
 permissions:
   contents: read
@@ -71,10 +71,27 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # the add-on is the ac9_cloth_sim/ folder of the repository (README, CHANGELOG and docs/ stay at the top)
+    defaults:
+      run:
+        working-directory: ac9_cloth_sim
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.TAG || github.ref }}
+
+      # A tag made before the add-on moved into ac9_cloth_sim/ has it at the top. Put it into the same folder so the
+      # steps below rebuild the same ZIP (only .git, .github and CHANGELOG.md stay at the top).
+      - name: Put a tag from before the move into the add-on folder
+        working-directory: .
+        run: |
+          if [ ! -e ac9_cloth_sim/blender_manifest.toml ]; then
+            mkdir "$RUNNER_TEMP/addon"
+            for e in * .[!.]*; do
+              case "$e" in .git|.github|CHANGELOG.md) ;; *) mv "$e" "$RUNNER_TEMP/addon/" ;; esac
+            done
+            mv "$RUNNER_TEMP/addon" ac9_cloth_sim
+          fi
 
       - name: Check that the tag matches the manifest version and has a CHANGELOG entry
         if: env.TAG != ''
@@ -84,7 +101,7 @@ jobs:
             echo "::error::tag '$TAG' does not match blender_manifest.toml version '$ver'"
             exit 1
           fi
-          if ! grep -qE "^## \[${ver//./\\.}\]" CHANGELOG.md; then
+          if ! grep -qE "^## \[${ver//./\\.}\]" ../CHANGELOG.md; then
             echo "::error::CHANGELOG.md has no '## [$ver]' section (still under [Unreleased]?)"
             exit 1
           fi
@@ -119,10 +136,10 @@ jobs:
 
       - name: Check release scope contract
         if: hashFiles('.github/release_scope.json') != ''
-        run: python3 tools/check_release_scope.py --root . --phase plan
+        run: python3 tools/check_release_scope.py --root .. --phase plan
 
       - name: Check distribution CPU safety
-        if: hashFiles('tools/download_distribution_wheels.py') != ''
+        if: hashFiles('ac9_cloth_sim/tools/download_distribution_wheels.py') != ''
         run: |
           python3 -m unittest discover -s tests -p test_distribution_repository_index.py
           python3 -m unittest discover -s tests -p test_runtime_repair.py
@@ -133,13 +150,13 @@ jobs:
           python3 -m unittest discover -s tests -p test_public_repository.py
 
       - name: Download and verify the pinned wheels
-        if: hashFiles('tools/download_distribution_wheels.py') != ''
+        if: hashFiles('ac9_cloth_sim/tools/download_distribution_wheels.py') != ''
         run: |
           python3 tools/download_distribution_wheels.py --out wheels --source . --prepare-manifest
 
       # Preserve the pre-tools stable-tag rebuild contract, including its original pins.
       - name: Download the legacy stable-tag wheels
-        if: env.TAG != '' && hashFiles('tools/download_distribution_wheels.py') == ''
+        if: env.TAG != '' && hashFiles('ac9_cloth_sim/tools/download_distribution_wheels.py') == ''
         run: |
           mkdir wheels
           python3 -m pip download --no-deps --only-binary :all: \
@@ -200,11 +217,11 @@ jobs:
             libxi6 libxrender1 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libxxf86vm1 libxfixes3 libgomp1 xvfb xauth
 
       - name: Check every context command, mirror regression, 3D carry and actual undo before packaging
-        if: hashFiles('tests/test_command_scene.py') != ''
+        if: hashFiles('ac9_cloth_sim/tests/test_command_scene.py') != ''
         run: |
           blender="$RUNNER_TEMP/blender/blender"
           mkdir -p "$RUNNER_TEMP/command-package" "$RUNNER_TEMP/command-checks" "$RUNNER_TEMP/command-extensions"
-          ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/command-package/ac9_cloth_sim"
+          ln -s "$GITHUB_WORKSPACE/ac9_cloth_sim" "$RUNNER_TEMP/command-package/ac9_cloth_sim"
           export BLENDER_USER_EXTENSIONS="$RUNNER_TEMP/command-extensions"
           for test in test_command_symmetry test_context_contracts test_command_scene test_numeric_size test_numeric_gap_symmetry; do
             "$blender" -b --factory-startup --python-exit-code 1 --python "tests/$test.py" -- \
@@ -272,7 +289,7 @@ jobs:
             "$blender" --command extension validate "$package"
           done
           "$blender" --command extension server-generate --repo-dir "$RUNNER_TEMP/split-preview/repository" --html
-          python3 tools/check_release_scope.py --root . --phase packages --build "$RUNNER_TEMP/split-preview/build.json"
+          python3 tools/check_release_scope.py --root .. --phase packages --build "$RUNNER_TEMP/split-preview/build.json"
           version=$(sed -nE 's/^version = "([^"]+)".*/\1/p' blender_manifest.toml)
           python3 tools/build_candidate_repository.py --source-repo "$RUNNER_TEMP/split-preview/repository" \
             --out "$RUNNER_TEMP/candidate-page" --base-url http://127.0.0.1:8765/ --main-version "$version"

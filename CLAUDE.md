@@ -3,6 +3,12 @@
 このファイルはこのリポジトリ専用の開発ルール（リポジトリに同梱して公開する。配布 ZIP には入らない）。
 人にも AI にも同じルールを当てる。
 
+## 置き場所
+アドオン本体（.py・`core/`・`solver/`・`tests/`・`tools/`・`LLM/`・`blender_manifest.toml` など）は `ac9_cloth_sim/` フォルダにある。
+このファイルの中のパスは、断りのない限りそのフォルダからの相対。リポジトリの直下には README・LICENSE・CHANGELOG・
+このファイル・`docs/`・`website/`（説明書のサイト）・`.github/`・`.gitleaks.toml`・`RELEASE_STATUS.md` だけを置く（GitHub の最初の画面で README がすぐ見えるように）。直下に .py を足すと
+`tests/test_repo_layout.py` が落ちる。`ac9_cloth_sim/LICENSE` は直下の `LICENSE` の写し（配布 ZIP に入れるため）。
+
 ## 何のアドオンか
 型紙（BOM.xml・DXF・UV シーム付きメッシュ、またはゼロから描いた型紙）を縫い合わせ、Blender の中でアバターに着せる。
 計算は NVIDIA Newton（VBD）を別プロセスの Python で回す（`solver/`）。`solver/newton_patch/` と

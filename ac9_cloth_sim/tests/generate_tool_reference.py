@@ -13,7 +13,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    target = ROOT/'docs/tool_behavior.md'
+    target = ROOT.parent/'docs/tool_behavior.md'
     expected = policy.reference()
     if args.check:
         if not target.exists() or target.read_text(encoding='utf-8') != expected:
