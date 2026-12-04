@@ -2,8 +2,9 @@
 
 [English](README.en.md)
 
-Blenderの中で服の型紙を読み込み、編集し、縫い合わせてアバターに着せるアドオンです。
-型紙を直して、もう一度着せ、布の落ち着き方を物理シミュレーションで確かめられます。
+Blender の中で、2D の型紙と 3D の服を行き来しながら服を作るアドオンです。
+型紙を描いて縫い合わせ、アバターに着せて、物理シミュレーションでシルエットやドレープを確かめます。
+手持ちの型紙（BOM.xml・DXF）や、UV シーム付きのメッシュから始めることもできます。
 
 **[説明書（日本語）](https://openfashion-labs.github.io/ac9_cloth_sim/ja/) · [User guide (English)](https://openfashion-labs.github.io/ac9_cloth_sim/)**
 
@@ -16,23 +17,7 @@ Windows 64ビット / Blender 5.2 / NVIDIA GeForce RTX 20・30・40・50シリ�
 
 ## インストール
 
-**Extensionsからインストール（0.5.0・公開準備中）**
-
-正式公開前のため、Extensionsの導入ページはまだ利用できません。
-公開後は、この位置から導入ページを開き、ページ内のボタンをBlenderへドラッグ＆ドロップして本体を入れます。
-シミュレーションに必要なNewtonは、アドオン設定から追加します。
-対応するNewtonが変わらない本体更新では、大きな部品を再ダウンロードせずに使えます。
-
-候補の確認方法は[Extensions候補ページの検査案内](tools/CANDIDATE_REPOSITORY.md)、残る作業は[0.5.0の準備状況](RELEASE_STATUS.md)をご覧ください。
-
-<details>
-<summary>現在の公開版・ZIPから手動でインストールする場合</summary>
-
-現在は[0.4.0のRelease](https://github.com/openfashion-labs/ac9_cloth_sim/releases/tag/v0.4.0)のAssetsから `ac9_cloth_sim-0.4.0.zip` を選び、展開せずに使います。
-0.5.0では全部入りZIP（`ac9_cloth_sim-0.5.0-full.zip`）も提供する予定です。まだ公開していません。
-詳しい手順は説明書をご覧ください。
-
-</details>
+**[インストールの手順（説明書）](https://openfashion-labs.github.io/ac9_cloth_sim/ja/installation/)** — [インストール用リンク](https://openfashion-labs.github.io/ac9_cloth_sim/ja/installation/)のボタンを Blender へドラッグ＆ドロップして入れます。初めての手順・物理エンジンの入れ方・ZIP から手動で入れる方法は、説明書にまとめています。
 
 ## 困ったとき
 
@@ -41,6 +26,6 @@ Windows 64ビット / Blender 5.2 / NVIDIA GeForce RTX 20・30・40・50シリ�
 ## ライセンス
 
 アドオン本体は無料で、商用にも使えます。[GPL-3.0-or-later](LICENSE)。Copyright (C) 2026 OpenFashion。
-Newtonの改変部分は[Apache-2.0](solver/newton_patch/LICENSE)（[NOTICE](solver/newton_patch/NOTICE)）。
-第三者部品はそれぞれの条件に従います。[THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)をご覧ください。
-付属アバターは[CC0 1.0](avatar_LICENSE.txt)です。
+Newtonの改変部分は[Apache-2.0](ac9_cloth_sim/solver/newton_patch/LICENSE)（[NOTICE](ac9_cloth_sim/solver/newton_patch/NOTICE)）。
+第三者部品はそれぞれの条件に従います。[THIRD_PARTY_NOTICES.txt](ac9_cloth_sim/THIRD_PARTY_NOTICES.txt)をご覧ください。
+付属アバターは[CC0 1.0](ac9_cloth_sim/avatar_LICENSE.txt)です。

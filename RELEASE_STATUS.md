@@ -13,7 +13,7 @@ It is a draft, not a published split release. Version 0.4.0 remains available as
 | Reject a workflow missing the split-distribution requirements | Independent release-scope CI and omission regression tests added |
 | Public repository index, Release assets and installation URL | Publication/catalog/site code connected and rehearsed offline; actual activation and public HTTPS checks remain pending |
 | Main-component third-party notices | Corrected the conflicting bundled-wheel introduction; component credits preserved |
-| Separate runtime distribution terms | [Clause-by-clause maintainer assessment](tools/RUNTIME_DISTRIBUTION_ASSESSMENT.md), including the Blender shared-wheel limitation, is recorded for the pinned wheels and retained notices. Asset authorization is prepared; final approval must cover this source head. |
+| Separate runtime distribution terms | [Clause-by-clause maintainer assessment](ac9_cloth_sim/tools/RUNTIME_DISTRIBUTION_ASSESSMENT.md), including the Blender shared-wheel limitation, is recorded for the pinned wheels and retained notices. Asset authorization is prepared; final approval must cover this source head. |
 | Installation and update through the public URL in Blender | Pending; local package validation is insufficient |
 
 Asset authorization is enabled in this preparation candidate's `.github/release_scope.json`.
@@ -33,6 +33,6 @@ The maintainer subsequently confirmed successful drag-and-drop main installation
 from the local candidate on 2026-11-25. This is separate from AI URL/operator checks
 and does not prove installation/update from the future public HTTPS repository.
 
-See [publishing instructions](tools/PUBLISHING.md) for immutable asset promotion,
+See [publishing instructions](ac9_cloth_sim/tools/PUBLISHING.md) for immutable asset promotion,
 the persistent catalog branch, whole-site deployment and required approval.
 Publication completion remains false. Enabling asset authorization alone does not run or complete publication.

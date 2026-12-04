@@ -7,22 +7,24 @@ sidebar_position: 2
 
 ## Installation
 
-> This guide describes the 0.5.0 candidate. Until split distribution is published, use the all-in-one ZIP from the [0.4.0 Release](https://github.com/openfashion-labs/ac9_cloth_sim/releases/tag/v0.4.0).
+### Install through Extensions (recommended) {#extensions-install}
 
-### Install through Extensions (0.5.0 — in preparation)
-
-After publication, this section will link to the Extensions installation page. It is not available yet.
+**[Open the Installation links](installation.md)**
 
 1. Open Blender 5.2 and allow online access in Preferences.
-2. Drag the main installation button from that page into Blender.
+2. Drag the add-on's button from that page into Blender.
 3. If the repository is unknown, confirm adding it, then drag the same button again.
 4. Install the add-on. In its preferences, use **Install Runtime** to add the compatible Runtime (Newton/Warp). Both are required on the first installation.
-5. Add-on updates reuse the Runtime if its compatible version has not changed. Existing all-in-one installations are not migrated automatically.
+5. Later updates appear in Blender's extensions screen. Add-on updates reuse the Runtime if its compatible version has not changed. Existing all-in-one installations are not migrated automatically.
+
+### Install the physics engine {#runtime-install}
+
+After installing the main add-on, open AC9 Cloth Sim under Preferences > Add-ons and press **Install Runtime**. This installs the compatible physics engine from the main add-on's repository.
 
 ### Install manually from a ZIP
 
 1. Use Blender **5.2**; the distributed version does not install on earlier Blender versions.
-2. Currently download `ac9_cloth_sim-0.4.0.zip` from the 0.4.0 Release. After 0.5.0 publication, its all-in-one file will be `ac9_cloth_sim-0.5.0-full.zip`. **Do not extract it**.
+2. Download the all-in-one ZIP (`ac9_cloth_sim-<version>-full.zip`) from the Assets of the [latest Release](https://github.com/openfashion-labs/ac9_cloth_sim/releases/latest). **Do not extract it**. A manual installation does not receive updates automatically.
 3. Open Edit → Preferences → Add-ons.
 4. Choose **Install from Disk…** from the **∨** menu at the top right, select the ZIP, and install it.
 5. Check that **AC9 Cloth Sim** is enabled.
@@ -43,18 +45,34 @@ After publication, this section will link to the Extensions installation page. I
 - Check the GPU name in Task Manager → Performance → GPU.
 - This is alpha software; saved .blend files may not open in a later version.
 
-## Requirements for the calculation
+<a id="requirements-for-the-calculation"></a>
 
-- The simulation is calculated by a separate program, NVIDIA's Newton. Open **AC9 Cloth Sim** in Preferences under Add-ons. Split installations use the Runtime added through preferences; all-in-one ZIPs use bundled components, so you can leave the **Newton Python** field empty. In a development environment, put a Python that has Newton installed in this field.
-- If it isn't specified enough, pressing **Simulate** shows "Set the Newton Python in the add-on preferences" and it doesn't start.
-- **Fast Simulation Start** in the same Preferences (on by default): gets the calculation ready ahead of time and keeps it waiting, keeps the garment of the last Simulate run, and after a pattern edit prepares the next Simulate run in the background, so runs start sooner. It uses more GPU memory (more for a larger garment), and Blender may pause briefly after an edit. If the GPU runs out of memory, turn it off: every run then starts from preparation.
-- You need Windows and an NVIDIA GPU (GeForce RTX 20, 30, 40 or 50 series). Keep the driver up to date (see "System requirements and GPU verification" above).
-- Even with the same settings, the result can vary by several centimeters from one calculation to the next. Don't judge good or bad from a single result.
+## Calculation requirements
 
-## What to do first
+**Normally leave Newton Python empty.** The Extensions installation uses the additional Runtime; the all-in-one ZIP uses its bundled components. Supplying a custom development Python environment is a separate operation.
 
-- With a test .blend, first save it under a different name after opening it. The simulation history (the timeline frames) is made in the `AC9_ClothSim_jobs` folder next to the saved .blend (if you haven't saved, it goes to a temporary folder, and you can't play the history back later).
-- The last shape of the dressed garment stays inside the .blend. If you hand just the .blend to another PC, the last shape is visible when you open it, and you can continue from it with **Simulate** (only playing back the history isn't possible).
-- It assumes the avatar is standing straight and facing the -Y direction (the front).
+The target systems are Windows and NVIDIA GeForce RTX 20, 30, 40 and 50 series GPUs. Check the GPU in Windows Task Manager under **Performance > GPU**. Follow any driver-update or unsupported-GPU message shown during installation or startup.
 
-After installation, see [Before you start](before-start.md) for project storage, initial settings and recorded progress.
+## Install, repair and update Runtime {#runtime}
+
+| Situation | Action |
+|---|---|
+| Only the main add-on is installed through Extensions | Press Install Runtime in the add-on preferences to add the matching components |
+| Repair is requested | Restart Blender, then use Repair Runtime in the add-on preferences to restore missing files from installed components |
+| Repair fails | Keep the message and reinstall Runtime using the distribution's instructions. Do not manually delete shared Python-component folders |
+| Update the main add-on | Check for updates in Blender's extension manager for an Extensions installation; reinstall the new all-in-one ZIP for manual installation. Restart afterwards |
+| Update Runtime | Check the matching version in the distribution instructions. A main add-on update that uses the same Runtime does not require downloading it again |
+
+Initial preparation can take time. While status messages under AC9 Run are progressing, wait rather than repeatedly pressing Start. See the [settings reference](preferences.md) for Fast Simulation Start and working storage.
+
+### Stop using or uninstall the add-on {#uninstall}
+
+Save your project and stop simulation. Use the installed extension's removal action under **Edit > Preferences > Get Extensions**. If the separate Runtime is also no longer needed, remove it through the same manager. Disable the main add-on if you only want to stop using it temporarily. Removing extensions is separate from [cleaning up project data](saving.md#cache).
+
+See the [Blender extension-management manual](https://docs.blender.org/manual/en/5.0/editors/preferences/extensions.html) for the manager itself.
+
+<a id="what-to-do-first"></a>
+
+## First preparations
+
+Save your project and continue to [Before you start](before-start.md). For moving data, see [Saving, frames and backups](saving.md). Use an upright avatar facing -Y.
