@@ -4,35 +4,6 @@
   "data": [
     {
       "schema_version": "1.0.0",
-      "id": "ac9_cloth_sim",
-      "name": "AC9 Cloth Sim",
-      "tagline": "Sew garment patterns and drape them on avatars in Blender",
-      "version": "0.5.0",
-      "type": "add-on",
-      "maintainer": "AC9 <cg-tech@omnisinc.co>",
-      "license": [
-        "SPDX:GPL-3.0-or-later"
-      ],
-      "blender_version_min": "5.2.0",
-      "website": "https://openfashion-labs.github.io/ac9_cloth_sim/",
-      "copyright": [
-        "2026 OpenFashion (AC9)",
-        "2025 The Newton Developers (newton, Apache-2.0; solver/newton_patch and four solver/native_experimental_* files hold changed copies)",
-        "2022-2026 NVIDIA Corporation (warp-lang, Apache-2.0, with NVIDIA components under their own licenses)"
-      ],
-      "tags": [
-        "Physics",
-        "Modeling"
-      ],
-      "platforms": [
-        "windows-x64"
-      ],
-      "archive_url": "https://github.com/openfashion-labs/ac9_cloth_sim/releases/download/v0.5.0/ac9_cloth_sim-0.5.0.zip",
-      "archive_size": 3308171,
-      "archive_hash": "sha256:629c29291fbcad54f0f7f3b64abe9aa3d517b322df4f4376aca42e5358c01cb3"
-    },
-    {
-      "schema_version": "1.0.0",
       "id": "ac9_cloth_sim_runtime",
       "name": "AC9 Cloth Sim Runtime",
       "tagline": "Install the simulation components for AC9 Cloth Sim",
@@ -52,6 +23,35 @@
       "archive_url": "https://github.com/openfashion-labs/ac9_cloth_sim/releases/download/runtime-1.0.0/ac9_cloth_sim_runtime-1.0.0.zip",
       "archive_size": 155683134,
       "archive_hash": "sha256:0f5813bb9764d6e961c736bfbbfa55b91e87ee21c5e94decb500f80dca3fce96"
+    },
+    {
+      "schema_version": "1.0.0",
+      "id": "ac9_cloth_sim",
+      "name": "AC9 Cloth Sim",
+      "tagline": "Sew garment patterns and drape them on avatars in Blender",
+      "version": "0.6.0",
+      "type": "add-on",
+      "maintainer": "AC9 <cg-tech@omnisinc.co>",
+      "license": [
+        "SPDX:GPL-3.0-or-later"
+      ],
+      "blender_version_min": "5.2.0",
+      "website": "https://openfashion-labs.github.io/ac9_cloth_sim/",
+      "copyright": [
+        "2026 OpenFashion (AC9)",
+        "2025 The Newton Developers (newton, Apache-2.0; solver/newton_patch and four solver/native_experimental_* files hold changed copies)",
+        "2022-2026 NVIDIA Corporation (warp-lang, Apache-2.0, with NVIDIA components under their own licenses)"
+      ],
+      "tags": [
+        "Physics",
+        "Modeling"
+      ],
+      "platforms": [
+        "windows-x64"
+      ],
+      "archive_url": "https://github.com/openfashion-labs/ac9_cloth_sim/releases/download/v0.6.0/ac9_cloth_sim-0.6.0.zip",
+      "archive_size": 3709451,
+      "archive_hash": "sha256:a857dba5ea873edc8c49b603d64eaad4f18b29ca66d1fb78d8e865d2cc935e13"
     }
   ]
 }

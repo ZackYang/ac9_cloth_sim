@@ -13,5 +13,15 @@
     "url": "https://github.com/openfashion-labs/ac9_cloth_sim/releases/download/runtime-1.0.0/ac9_cloth_sim_runtime-1.0.0.zip",
     "sha256": "0f5813bb9764d6e961c736bfbbfa55b91e87ee21c5e94decb500f80dca3fce96",
     "bytes": 155683134
+  },
+  {
+    "url": "https://github.com/openfashion-labs/ac9_cloth_sim/releases/download/v0.6.0/ac9_cloth_sim-0.6.0-full.zip",
+    "sha256": "189870e9c05368e596a98ff471c740a02cdcc9d8722fb4d2a5f14a3fff5c75c9",
+    "bytes": 161094123
+  },
+  {
+    "url": "https://github.com/openfashion-labs/ac9_cloth_sim/releases/download/v0.6.0/ac9_cloth_sim-0.6.0.zip",
+    "sha256": "a857dba5ea873edc8c49b603d64eaad4f18b29ca66d1fb78d8e865d2cc935e13",
+    "bytes": 3709451
   }
 ]
