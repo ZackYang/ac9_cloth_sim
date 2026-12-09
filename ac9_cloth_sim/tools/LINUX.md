@@ -13,6 +13,7 @@
 | Blender 崩溃或被杀时，解算进程跟着退出（Windows 靠 Job Object，Linux 原先会留下占着显存的进程） | `solver/process_tree.py` |
 | 端到端模拟检查（无头和带窗口两种） | `tests/linux_smoke.py` |
 | 简体中文界面（约 2750 条，术语表见 `tools/zh_glossary.md`） | `i18n_zh.py`、`i18n.py`、`messages.py` |
+| MCP 桥接、stdio 服务端、无窗口入口 | `mcp_bridge.py`、`mcp_schema.py`、`tools/ac9_mcp_server.py`、`tools/ac9_mcp_headless.py` |
 | 进程归属测试；两处只在 Windows 上成立的测试改为跨平台 | `tests/` |
 
 ## 要求
@@ -63,3 +64,20 @@ BLENDER_USER_RESOURCES=/某个临时目录 blender -b --python-exit-code 1 --pyt
 ```
 
 去掉 `-b` 会开窗口，自动点两轮 Simulate / Stop 后退出。
+
+## MCP（让 AI 客户端操作插件）
+
+插件内置一个只监听 `127.0.0.1` 的桥接，外加一个标准输入输出的 MCP 服务端，不需要额外的 Python 包。
+
+1. 打开桥接：Preferences > Add-ons > AC9 Cloth Sim 里勾选 **MCP Bridge**（默认关闭）；
+   或者启动 Blender 时设环境变量 `AC9_MCP=1`；无窗口运行：
+   `blender -b --python ac9_cloth_sim/tools/ac9_mcp_headless.py`。
+2. 在 MCP 客户端注册服务端，例如 Claude Code：
+   `claude mcp add ac9 -- python3 <仓库>/ac9_cloth_sim/tools/ac9_mcp_server.py`
+3. 工具：`ac9_status`（读状态）、`ac9_list_operators` / `ac9_describe_operator` / `ac9_call_operator`
+   （插件全部按钮都是算子，按 id 调用；要靠鼠标的算子会被拒绝，删除和重置类要 `confirm=true`）、
+   `ac9_add_piece` / `ac9_add_seam` / `ac9_place_piece`（取代鼠标绘制、缝线、放置）、`ac9_detect_guides`、
+   `ac9_simulate` / `ac9_simulate_status` / `ac9_simulate_stop`、`ac9_save_garment_mesh`。
+
+端口和随机令牌写在 Blender 配置文件夹的 `ac9_mcp.json`（只有当前用户可读，桥接停止时删除）。
+`tests/test_mcp.py` 不需要 Blender。

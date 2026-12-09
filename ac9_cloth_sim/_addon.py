@@ -134,6 +134,7 @@ from .core import simlog as _simlog                 # noqa: E402
 from .core import attach as _attach                 # noqa: E402
 from . import i18n_ja as _i18n_ja                   # noqa: E402
 from . import i18n_zh as _i18n_zh                   # noqa: E402
+from . import mcp_bridge as _mcp_bridge             # noqa: E402
 from . import i18n as _i18n                         # noqa: E402
 from .core import _i18n as _core_i18n                # noqa: E402
 from . import look_reference as _look_reference     # noqa: E402
@@ -251,6 +252,7 @@ def register():
     _look_reference.register()
     _properties.register()
     _distribution.register()
+    _mcp_bridge.register()
     _operators.register()
     _seam_tool.register()
     _draft_tool.register()
@@ -340,6 +342,7 @@ def unregister():
     _operators.unregister()
     _properties.unregister()
     _distribution.unregister()
+    _mcp_bridge.unregister()
     _operators.release_enum_strings()
     _i18n.unregister()
     _look_reference.unregister()

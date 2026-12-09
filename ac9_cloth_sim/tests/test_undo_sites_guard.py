@@ -41,7 +41,8 @@ NESTED = re.compile(r"bpy\.ops\.ac9_cloth_sim\.(?!\w+\.poll\b)\w+\((?!\s*'(?:INV
 # Pair's repeat action delegates to the shared Unpair operator. Both outer/inner
 # operators carry UNDO and return the same result; neither starts a timer writer.
 # test_pair_links_blender plus the isolated standard GUI history verify the boundary.
-NESTED_ALLOWED = {'draft_tool.py': 10, 'live_key.py': 1, 'measure_edit.py': 2, 'placement.py': 3, 'seam_edit_tool.py': 1,
+# the MCP bridge starts Simulate from a request: a Python call with no undo step, like the timer's own starts
+NESTED_ALLOWED = {'draft_tool.py': 10, 'live_key.py': 1, 'mcp_bridge.py': 1, 'measure_edit.py': 2, 'placement.py': 3, 'seam_edit_tool.py': 1,
                   'shape_tool.py': 1, 'toolbar.py': 2}
 # an undo step written by hand: through undo_guard.push, so the guard knows memory is a step again
 PUSH = re.compile(r"bpy\.ops\.ed\.undo_push\(")

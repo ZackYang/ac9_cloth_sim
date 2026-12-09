@@ -3,6 +3,8 @@ i18n_ja.py: one entry per English text, the {} fields unchanged. ZH_CTX: words w
 in the add-on's own context. Terms follow tools/zh_glossary.md."""
 
 ZH = {
+    'MCP Bridge': 'MCP 桥接',
+    'Let an MCP client (tools/ac9_mcp_server.py) drive this add-on: it listens on 127.0.0.1 only, with a random token kept in your Blender config folder. Off by default': '允许 MCP 客户端（tools/ac9_mcp_server.py）操作本插件：只监听 127.0.0.1，随机令牌保存在 Blender 配置文件夹中。默认关闭',
     '{0}; temporary resource cleanup failed: {1}': '{0}；临时资源清理失败：{1}',
     'Preparation failed; obstacle restoration failed: {0}': '准备失败；障碍物恢复失败：{0}',
     'Temporary backup cleanup failed: {0}': '临时备份清理失败：{0}',

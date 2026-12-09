@@ -7940,6 +7940,15 @@ def _experimental_changed(self, context):
     toolbar.sync(context)
 
 
+def _mcp_changed(prefs):
+    from . import mcp_bridge
+    try:
+        mcp_bridge.start() if prefs.mcp_bridge else mcp_bridge.stop()
+    except OSError as exc:
+        prefs.mcp_bridge = False
+        print('AC9 MCP bridge could not start:', exc)
+
+
 class AC9ClothSimPreferences(bpy.types.AddonPreferences):
     bl_idname = __package__
 
@@ -8029,6 +8038,12 @@ class AC9ClothSimPreferences(bpy.types.AddonPreferences):
                     "no automatic upload. Logs older than 7 days are deleted",
         default=False, update=_latency_changed)
 
+    mcp_bridge: bpy.props.BoolProperty(
+        name="MCP Bridge",
+        description="Let an MCP client (tools/ac9_mcp_server.py) drive this add-on: it listens on 127.0.0.1 only, with a "
+                    "random token kept in your Blender config folder. Off by default",
+        default=False, update=lambda self, context: _mcp_changed(self))
+
     def draw(self, context):
         from . import distribution
         distribution.draw(self.layout, context)
@@ -8041,6 +8056,7 @@ class AC9ClothSimPreferences(bpy.types.AddonPreferences):
         self.layout.prop(self, "show_hints")
         self.layout.prop(self, "cursor_notes")
         self.layout.prop(self, "experimental")
+        self.layout.prop(self, "mcp_bridge")
         from . import latency_trace
         latency_trace.draw_settings(self.layout, self)
         # the hotkeys, on / off and the key itself changed in place (live_key.py; user 2026-11-23)
