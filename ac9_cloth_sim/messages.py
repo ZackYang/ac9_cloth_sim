@@ -244,7 +244,7 @@ def _japanese_enabled(report):
     if i18n.bpy is None or i18n._bt is None:
         return False
     view = i18n.bpy.context.preferences.view
-    return (view.use_translate_reports if report else view.use_translate_interface) and i18n._bt.locale.startswith('ja')
+    return (view.use_translate_reports if report else view.use_translate_interface) and i18n._bt.locale.startswith(('ja', 'zh'))
 
 
 def _saved_message(node,snapshot):

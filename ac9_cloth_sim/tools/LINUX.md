@@ -12,6 +12,7 @@
 | 打包 Linux 版 ZIP（换成 Linux 的 warp wheel，校验 sha256；清单只在临时副本里改） | `tools/build_linux.py` |
 | Blender 崩溃或被杀时，解算进程跟着退出（Windows 靠 Job Object，Linux 原先会留下占着显存的进程） | `solver/process_tree.py` |
 | 端到端模拟检查（无头和带窗口两种） | `tests/linux_smoke.py` |
+| 简体中文界面（约 2750 条，术语表见 `tools/zh_glossary.md`） | `i18n_zh.py`、`i18n.py`、`messages.py` |
 | 进程归属测试；两处只在 Windows 上成立的测试改为跨平台 | `tests/` |
 
 ## 要求
@@ -43,7 +44,7 @@ blender --command extension install-file -r user_default --enable dist/ac9_cloth
 6. 右下 Properties 编辑器的 **Tool** 页签里点 **Simulate**。布料开始动后可以按住 `Ctrl` 拖动布料；
    再点一次或按 `Esc` 停止，停下时的形状保留。
 
-插件界面只有英文和日文。完整教程见上游说明书：<https://openfashion-labs.github.io/ac9_cloth_sim/>
+插件界面有英文、日文和简体中文。切换到中文：Edit > Preferences > Interface > Translation > Language 选 **简体中文 (Simplified Chinese)**，并打开 Interface、Tooltips、Reports 三项。完整教程见上游说明书：<https://openfashion-labs.github.io/ac9_cloth_sim/>
 （“Newton Python” 偏好设置留空即可。）
 
 ## Linux 上要知道的事

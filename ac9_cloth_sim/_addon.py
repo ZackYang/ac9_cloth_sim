@@ -133,6 +133,7 @@ from .core import presets as _presets               # noqa: E402
 from .core import simlog as _simlog                 # noqa: E402
 from .core import attach as _attach                 # noqa: E402
 from . import i18n_ja as _i18n_ja                   # noqa: E402
+from . import i18n_zh as _i18n_zh                   # noqa: E402
 from . import i18n as _i18n                         # noqa: E402
 from .core import _i18n as _core_i18n                # noqa: E402
 from . import look_reference as _look_reference     # noqa: E402

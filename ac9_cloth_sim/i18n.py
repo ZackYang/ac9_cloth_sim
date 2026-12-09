@@ -30,6 +30,7 @@ except ImportError:                       # core/ and the tests import without B
     bpy = _bt = None
 
 from .i18n_ja import JA, JA_CTX
+from .i18n_zh import ZH, ZH_CTX
 
 # the add-on's own translation context: every entry is there too, and JA_CTX only there (bl_translation_context /
 # translation_context=CTX on a panel, operator or property whose words would clash with Blender's)
@@ -105,7 +106,7 @@ def _width(ch):
     return 2 if unicodedata.east_asian_width(ch) in 'WF' else 1
 
 
-_NO_START = set("、。，．）」』】・ー々ぁぃぅぇぉっゃゅょァィゥェォッャュョ%)]:,.")
+_NO_START = set("、。，．）」』】・ー々ぁぃぅぇぉっゃゅょァィゥェォッャュョ%)]:,.；：！？”’》")
 
 
 def wrap(text, width):
@@ -136,15 +137,20 @@ def one_line(text):
     return " ".join(text.split())
 
 
-def _dictionary():
+def _table(plain, own):
     d = {}
-    for en, ja in JA.items():
+    for en, text in plain.items():
         en = one_line(en) if '\n' in en else en          # an entry copied from a wrapped docstring
         for ctx in ('*', 'Operator', CTX):
-            d[(ctx, en)] = ja
-    for en, ja in JA_CTX.items():
-        d[(CTX, one_line(en) if '\n' in en else en)] = ja
-    return {'ja_JP': d}
+            d[(ctx, en)] = text
+    for en, text in own.items():
+        d[(CTX, one_line(en) if '\n' in en else en)] = text
+    return d
+
+
+def _dictionary():
+    """One table per interface language: Blender picks it by Preferences > Interface > Translation > Language."""
+    return {'ja_JP': _table(JA, JA_CTX), 'zh_HANS': _table(ZH, ZH_CTX)}
 
 
 def _own_kinds():
