@@ -1,17 +1,23 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Windows job ownership; poll and kill never wait for another process.
+"""Solver process ownership; poll and kill never wait for another process.
 
-Structures and constants follow Microsoft Learn's jobapi2/winnt documentation.
+Windows: a job object. Structures and constants follow Microsoft Learn's jobapi2/winnt documentation.
 The worker joins before importing NumPy/Newton, closing the redirector spawn race.
+Linux: there is no job that ends its members, so the worker watches the process that started it and ends with it
+(a Blender that crashed or was killed left a Live solver running, holding GPU memory).
 """
 import ctypes as C
 from ctypes import wintypes as W
 import os
 import subprocess
+import sys
+import threading
 import time
 import uuid
 
 ENV_KEY='AC9_OWNED_SOLVER_JOB'
+OWNER_KEY='AC9_OWNED_SOLVER_PID'
+OWNER_POLL_S=1.0
 
 
 class BasicLimits(C.Structure):
@@ -137,8 +143,29 @@ def prefer_fast_cores():
     return applied
 
 
+def process_alive(pid):
+    """Linux: is `pid` still running? An exited process not yet reaped (state Z) is not."""
+    try:
+        with open('/proc/%d/stat'%pid,'rb')as stream:data=stream.read()
+    except (FileNotFoundError,ProcessLookupError):return False
+    return data[data.rfind(b')')+2:][:1]not in(b'Z',b'X')
+
+
+def watch_owner(owner,end=os._exit):
+    """Linux: end this process when `owner` is gone. A thread, not PR_SET_PDEATHSIG: that signal follows the
+    thread that started the child, and Blender starts solvers from short-lived threads too."""
+    def watch():
+        while process_alive(owner):time.sleep(OWNER_POLL_S)
+        end(1)
+    thread=threading.Thread(target=watch,name='ac9-owner-watch',daemon=True)
+    thread.start()
+    return thread
+
+
 def join_owned_job():
     prefer_fast_cores()
+    owner=os.environ.get(OWNER_KEY,'')
+    if sys.platform.startswith('linux')and owner.isdigit():watch_owner(int(owner))
     name=os.environ.get(ENV_KEY)
     if os.name!='nt' or not name:return
     if not name.startswith('Local\\AC9_Solver_'):raise ValueError('Invalid solver job ownership')
@@ -154,6 +181,8 @@ class OwnedProcess:
         self.job=self.job_type()if os.name=='nt'else None
         self.error=None;self.process=None;self.abnormal=False
         if self.job is not None:kwargs['env']=dict(kwargs.get('env')or os.environ,**{ENV_KEY:self.job.name})
+        elif sys.platform.startswith('linux'):
+            kwargs['env']=dict(kwargs.get('env')or os.environ,**{OWNER_KEY:str(os.getpid())})
         try:self.process=subprocess.Popen(*args,**kwargs)
         except BaseException:
             if self.job is not None:self.job.close()

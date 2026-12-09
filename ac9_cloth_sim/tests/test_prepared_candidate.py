@@ -93,6 +93,7 @@ class CandidateTests(unittest.TestCase):
   self.assertTrue(np.array_equal(np.load(self.c.root/'scene.idx.npz')['Xinit'],positions))
   self.assertTrue(np.array_equal(np.load(self.c.root/'scene.idx.npz')['Xclo'],positions))
   self.assertFalse(self.match(generation=4))
+ @unittest.skipUnless(__import__('os').name=='nt','Windows job ownership')
  def test_kill_signals_job_without_subprocess_wait(self):
   from unittest.mock import Mock
   terminate=Mock();self.c.process.job.terminate=terminate

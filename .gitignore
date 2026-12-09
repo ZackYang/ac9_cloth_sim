@@ -51,3 +51,6 @@ node_modules/
 /docs/en/installation.md
 /docs/en/changelog.md
 /website/static/extensions/
+
+# Linux build output (tools/build_linux.py)
+/dist/

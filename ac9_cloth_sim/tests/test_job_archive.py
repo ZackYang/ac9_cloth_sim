@@ -187,7 +187,7 @@ class JobArchive(unittest.TestCase):
 
     def test_relative_recovery_is_expanded_before_os_lookup(self):
         recovery=self.finish();target=self.J._WRITER.requests[-1][1]
-        saved=self.root/'saved'
+        saved=self.root/'saved';saved.mkdir()      # POSIX resolves '..' only through folders that exist
         import os
         self.obj['ac9_job_recovery']='//'+os.path.relpath(recovery,saved)
         self.obj['ac9_job']='//'+os.path.relpath(self.work,saved)
